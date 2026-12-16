@@ -18,7 +18,6 @@ def create_assistant(state: AgentState | None = None) -> Agent:
     system_prompt = load_system_prompt()
     toolkit = create_toolkit()
 
-
     agent = Agent(
         name=AGENT_NAME,
         system_prompt=system_prompt,
