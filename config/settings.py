@@ -20,3 +20,6 @@ MODEL_NAME = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 
 # Agent 名称
 AGENT_NAME = "AI Agent Assistant"
+
+# 高德地图 MCP 配置
+GAODE_API_KEY = os.getenv("GAODE_API_KEY")

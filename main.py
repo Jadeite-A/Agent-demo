@@ -1,152 +1,208 @@
+
 import asyncio
 
 from agents.assistant import create_assistant, run_assistant
-
-from session_manager import (
-    save_session,
-    load_session,
-    clear_session,
-    list_sessions,
-    delete_session,
+from commands.parser import parse_command
+from commands.mode_commands import handle_mode
+from commands.session_commands import (
+    handle_new,
+    handle_load,
+    handle_sessions,
+    handle_rename,
+    handle_delete,
+    handle_clear,
 )
+from session_manager import generate_session_name, save_session
+from tools.toolkit import close_toolkit
 
 
 def show_help():
     """显示命令帮助。"""
+
     print("""
-========== 命令帮助 ==========
+========== 支持的命令 ==========
 
-/new                  创建新的会话
-/save                 保存当前会话到 default.json
-/save 文件名           保存到指定文件
-/load 文件名           加载指定会话
-/sessions             查看已保存的会话
-/delete 文件名         删除指定会话
-/clear                清空当前会话
-/help                 查看帮助
-/exit                 退出程序
+会话管理：
+  /new                         创建新的临时会话
+  /load "会话名称"              切换到指定会话
+  /sessions                    查看所有已保存会话
+  /rename "新名称"              重命名当前会话
+  /rename "旧名称" "新名称"     重命名指定会话
+  /delete                      删除全部已保存会话
+  /delete "会话名称"            删除指定会话
+  /clear                       清空当前会话上下文
 
-==============================
+调用模式：
+  /mode                        查看当前调用模式
+  /mode stream                 切换为流式调用
+  /mode normal                 切换为非流式调用
+
+其他：
+  /help                        查看帮助
+  /exit                        退出程序
+
+说明：
+  会话在首次成功对话后自动保存。
+  后续成功对话会自动更新会话文件。
+  会话名称包含空格时，请使用双引号。
+================================
 """)
 
 
-def handle_sessions():
-    """显示已保存的会话列表。"""
-    sessions = list_sessions()
-
-    if not sessions:
-        print("当前没有已保存的会话。")
-        return
-
-    print("\n========== 已保存的会话 ==========")
-
-    for index, session in enumerate(sessions, start=1):
-        print(f"\n{index}. {session['filename']}")
-        print("   Session ID：", session["session_id"])
-        print("   消息数量：", session["message_count"])
-
-    print("\n==================================")
+def get_mode_name(mode: str) -> str:
+    """获取调用模式的中文名称。"""
+    return {
+        "stream": "流式",
+        "normal": "非流式",
+    }.get(mode, mode)
 
 
 async def main():
-    print("=" * 40)
-    print("       AI Agent Assistant")
-    print("=" * 40)
+    reply_mode = "stream"
+    current_session_name = None
+    agent = None
 
-    agent = create_assistant()
+    try:
+        print("=" * 40)
+        print("       AI Agent Assistant")
+        print("=" * 40)
 
-    print("\nAgent 创建成功！")
-    print("输入 /help 查看支持的命令。")
+        agent = await create_assistant()
 
-    while True:
-        try:
-            user_input = input("\n请输入问题：").strip()
+        print("\nAgent 创建成功！")
+        print("当前会话：临时会话")
+        print(f"当前调用模式：{get_mode_name(reply_mode)}")
+        print("输入 /help 查看支持的命令。\n")
+
+        while True:
+            session_display = current_session_name or "临时会话"
+            mode_display = get_mode_name(reply_mode)
+
+            user_input = input(
+                f"【{session_display} | {mode_display}】请输入问题："
+            ).strip()
 
             if not user_input:
-                print("请输入有效内容。")
                 continue
 
-            # 解析命令和参数
-            parts = user_input.split(maxsplit=1)
-            command = parts[0].lower()
-            argument = parts[1].strip() if len(parts) > 1 else ""
+            # 解析命令
+            try:
+                command, args = parse_command(user_input)
+            except ValueError as exc:
+                print(f"命令解析失败：{exc}")
+                continue
 
-            # 退出
-            if command in ("/exit", "/quit", "exit", "quit"):
-                print("\nAI Agent Assistant 已退出。")
-                break
+            # ==============================
+            # 命令处理
+            # ==============================
 
-            # 帮助
-            elif command == "/help":
-                show_help()
+            if command is not None:
+                try:
+                    if command == "exit":
+                        if args:
+                            raise ValueError("/exit 不需要参数。")
 
-            # 创建新会话
-            elif command == "/new":
-                agent = create_assistant()
-                print("已创建新的会话。")
+                        print("正在退出...")
+                        break
 
-            # 保存会话
-            elif command == "/save":
-                filename = argument or "default.json"
-                file_path = save_session(agent, filename)
-                print("会话保存成功：", file_path)
+                    elif command == "help":
+                        if args:
+                            raise ValueError("/help 不需要参数。")
 
-            # 加载会话
-            elif command == "/load":
-                if not argument:
-                    print("请提供要加载的文件名。")
-                    continue
+                        show_help()
 
-                state = load_session(argument)
-                new_agent = create_assistant(state=state)
-                agent = new_agent
+                    elif command == "new":
+                        agent, current_session_name = await handle_new(
+                            agent,
+                            current_session_name,
+                            args,
+                        )
 
-                print("会话恢复成功！")
+                    elif command == "load":
+                        agent, current_session_name = await handle_load(
+                            agent,
+                            current_session_name,
+                            args,
+                        )
 
-            # 删除会话
-            elif command == "/delete":
-                if not argument:
-                    print("请提供要删除的文件名。")
-                    continue
+                    elif command == "sessions":
+                        handle_sessions(args)
 
-                deleted = delete_session(argument)
+                    elif command == "rename":
+                        current_session_name = handle_rename(
+                            current_session_name,
+                            args,
+                        )
 
-                if deleted:
-                    print(f"会话 {argument} 删除成功！")
-                else:
-                    print(f"会话 {argument} 不存在。")
+                    elif command == "delete":
+                        agent, current_session_name = await handle_delete(
+                            agent,
+                            current_session_name,
+                            args,
+                        )
 
-            # 查看会话列表
-            elif command == "/sessions":
-                handle_sessions()
+                    elif command == "clear":
+                        agent, current_session_name = await handle_clear(
+                            agent,
+                            current_session_name,
+                            args,
+                        )
 
-            # 清空当前会话
-            elif command == "/clear":
-                clear_session(agent)
-                print("当前会话已清空。")
+                    elif command == "mode":
+                        reply_mode = handle_mode(args, reply_mode)
 
-            # 普通聊天
-            elif command.startswith("/"):
-                print("未知命令，请输入 /help 查看帮助。")
+                    else:
+                        print(f"未知命令：/{command}")
+                        print("输入 /help 查看支持的命令。")
 
-            else:
-                result = await run_assistant(agent, user_input)
+                except Exception as exc:
+                    print(f"命令执行失败：{exc}")
 
-                print("\nAI 返回的 JSON：")
+                continue
+
+            # ==============================
+            # 普通对话
+            # ==============================
+
+            try:
+                result = await run_assistant(
+                    agent,
+                    user_input,
+                    mode=reply_mode,
+                )
+
+                print("\n========== 结构化结果 ==========")
                 print(result.model_dump_json(indent=2))
+                print("================================\n")
 
-        except KeyboardInterrupt:
-            print("\n\n检测到退出操作，程序已退出。")
-            break
+                # 只有成功的对话才自动保存。
+                if result.success:
+                    try:
+                        # 首次成功对话：创建时间戳名称。
+                        if current_session_name is None:
+                            new_session_name = generate_session_name()
 
-        except EOFError:
-            print("\n\n输入流已关闭，程序已退出。")
-            break
+                            save_session(agent, new_session_name)
 
-        except Exception as exc:
-            print("\n操作失败：", type(exc).__name__)
-            print("错误信息：", exc)
+                            current_session_name = new_session_name
+
+                        else:
+                            # 已有会话：更新原 JSON 文件。
+                            save_session(agent, current_session_name)
+
+                    except Exception as exc:
+                        print(f"会话自动保存失败：{exc}")
+
+            except Exception as exc:
+                print(f"对话执行失败：{exc}")
+
+    finally:
+        await close_toolkit()
+        print("MCP 连接已关闭。")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("\n程序已被用户中断。")
