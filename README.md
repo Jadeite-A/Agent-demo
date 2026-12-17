@@ -373,4 +373,3 @@ python -m test.test_agent_memory
 - [03-memory-session.md](docs/03-memory-session.md)
 - [04-testing-troubleshooting.md](docs/04-testing-troubleshooting.md)
 - [05-接入高德MCP实践记录](docs/05-接入高德MCP实践记录.md)
-- [调mcp导致无法流式输出](docs/调mcp导致无法流式输出.md)
