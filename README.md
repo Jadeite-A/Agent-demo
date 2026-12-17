@@ -19,7 +19,7 @@
 | Python | 3.15.3 | 64 位，Windows / PowerShell |
 | agentscope | 2.0.13 | Agent、模型、工具、Skill、MCP |
 | mcp | 2.3.0 | MCP SDK，随 agentscope 锁定 |
-| python-dotenv | 1.2.4 | 读取根目录 `.env` |
+| python-dotenv | 1.2.4 | 读取环境配置文件 |
 | pydantic | 2.14.4 | `AgentResponse` 结构校验 |
 
 `requirements.txt` 锁定了 `agentscope==2.0.13` 及其传递依赖，其中已经包含 `python-dotenv`。安装时不要手改其中的版本号。
@@ -36,17 +36,189 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-在根目录创建 `.env`（已被 `.gitignore` 忽略）：
+## 环境配置
 
-```env
-DEEPSEEK_API_KEY=你的密钥
-DEEPSEEK_MODEL=deepseek-chat
-GAODE_API_KEY=你的高德地图密钥
+项目使用 `.env` 系列文件管理环境变量，支持开发、测试和生产三种环境。
+
+### 重要：必须自行配置 API Key
+
+**使用本项目之前，必须自行申请并配置以下两个 API Key。项目不会提供默认密钥，也不能在未配置密钥的情况下正常启动。**
+
+| 配置项 | 用途 | 是否必须 |
+| --- | --- | --- |
+| `DEEPSEEK_API_KEY` | 调用 DeepSeek 模型 | 必须 |
+| `GAODE_API_KEY` | 连接高德地图 MCP | 必须 |
+| `DEEPSEEK_MODEL` | 指定 DeepSeek 模型名称 | 可选，默认 `deepseek-chat` |
+
+请自行前往对应平台申请密钥：
+
+- DeepSeek：<https://platform.deepseek.com/>
+- 高德开放平台：<https://console.amap.com/>
+
+申请完成后，将密钥填写到本地环境配置文件中。
+
+**请勿将真实 API Key 上传到 Git 仓库，也不要将密钥提交到代码、README 或其他公开文件中。**
+
+### 环境配置文件
+
+项目根目录下使用以下文件：
+
+```text
+demo/
+├── .env.example                 # 环境变量模板，提交 Git
+├── .env.development.local       # 本地开发环境配置
+├── .env.test.local              # 本地测试环境配置
+├── .env.production.local        # 本地生产环境配置
+├── .gitignore
+└── config/
+    └── settings.py
 ```
 
-`DEEPSEEK_MODEL` 可省略，默认 `deepseek-chat`。未配置 `DEEPSEEK_API_KEY` 时，创建模型会直接报错。未配置 `GAODE_API_KEY` 时，创建 Toolkit 会直接报错。启动阶段就会连接高德 MCP，因此普通对话也需要这把密钥。密钥只留在本机 `.env` 里。
+其中：
+
+- `.env.example`：环境变量模板，不包含真实密钥，可以提交 Git。
+- `.env.development.local`：开发环境配置，保存开发环境 API Key。
+- `.env.test.local`：测试环境配置，保存测试环境 API Key。
+- `.env.production.local`：生产环境配置，保存生产环境 API Key。
+
+后三个文件只保存在本机，不提交 Git。
+
+### 创建环境变量模板
+
+在项目根目录创建 `.env.example`：
+
+```dotenv
+# 当前运行环境
+APP_ENV=development
+
+# DeepSeek
+DEEPSEEK_API_KEY=
+DEEPSEEK_MODEL=deepseek-chat
+
+# 高德地图
+GAODE_API_KEY=
+```
+
+### 配置本地环境文件
+
+分别创建 `.env.development.local`、`.env.test.local` 和 `.env.production.local`。
+
+每个文件使用相同的变量结构，根据实际环境填写对应密钥。
+
+例如 `.env.development.local`：
+
+```dotenv
+DEEPSEEK_API_KEY=填写自己的DeepSeek_API_Key
+DEEPSEEK_MODEL=deepseek-chat
+GAODE_API_KEY=填写自己的高德地图_API_Key
+```
+
+其他环境文件同理，填写对应环境的密钥。
+
+**注意：上面的内容只是格式示例，不能直接使用。请务必替换成自己申请的真实 API Key。**
+
+### 切换运行环境
+
+通过 PowerShell 的 `APP_ENV` 环境变量指定当前运行环境。
+
+开发环境：
+
+```powershell
+$env:APP_ENV = "development"
+python main.py
+```
+
+测试环境：
+
+```powershell
+$env:APP_ENV = "test"
+python main.py
+```
+
+生产环境：
+
+```powershell
+$env:APP_ENV = "production"
+python main.py
+```
+
+如果没有设置 `APP_ENV`，程序默认使用 `development` 环境。
+
+查看当前环境：
+
+```powershell
+echo $env:APP_ENV
+```
+
+恢复默认环境：
+
+```powershell
+Remove-Item Env:APP_ENV
+```
+
+PowerShell 中设置的环境变量只对当前终端会话及其启动的子进程有效。关闭终端后需要重新设置。
+
+### 配置加载规则
+
+`config/settings.py` 根据 `APP_ENV` 自动选择配置文件：
+
+| APP_ENV | 加载文件 |
+| --- | --- |
+| `development` | `.env.development.local` |
+| `test` | `.env.test.local` |
+| `production` | `.env.production.local` |
+
+配置加载规则：
+
+1. 首先读取系统环境变量 `APP_ENV`。
+2. 未设置时默认使用 `development`。
+3. 根据环境名称加载对应的 `.env.{APP_ENV}.local` 文件。
+4. 系统环境变量优先级高于文件中的配置，不会被本地配置文件覆盖。
+5. 不支持的环境名称会直接报错。
+
+DeepSeek 和高德地图密钥均从当前环境配置文件中读取。
+
+未配置 `DEEPSEEK_API_KEY` 时，创建模型会报错；未配置 `GAODE_API_KEY` 时，创建 Toolkit 会报错。启动阶段就会连接高德 MCP，因此即使只是普通对话，也需要配置高德地图 API Key。
+
+生产环境部署时，建议使用服务器环境变量、部署平台 Secret 或密钥管理服务，不要依赖本地 `.env.production.local` 文件。
+
+### Git 忽略规则
+
+`.gitignore` 配置如下：
+
+```gitignore
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 环境配置
+.env
+.env.*
+!.env.example
+
+# 会话数据
+sessions/
+
+# 临时文件
+*.tmp
+```
+
+该配置会忽略所有本地 `.env` 环境文件，但保留 `.env.example`。
+
+`sessions/` 用于保存本机会话记录，也不会提交到 Git。
+
+注意：如果某个 `.env` 文件之前已经被 Git 跟踪，仅添加 `.gitignore` 不会自动取消跟踪，需要执行：
+
+```powershell
+git rm --cached .env
+```
+
+该命令只取消 Git 跟踪，不会删除本地文件。
 
 ## 启动
+
+在项目根目录执行：
 
 ```powershell
 python main.py
@@ -92,7 +264,9 @@ python main.py
 
 保存的是聊天上下文（`Msg` 列表），不包括正在执行的工具任务。`/clear` 清空内存中的上下文，并保留 MCP 权限配置；它不删除磁盘文件。`/new` 直接换一个新 Agent，离开前的临时会话如果还没成功过，磁盘上不会有记录。
 
-文件放在 `sessions/`，格式为 version `1` 的 JSON：`session_id` + `context`。写入时先落 `.tmp`，再替换目标文件。`sessions/` 还没有写入 `.gitignore`，里面是本机会话记录。
+文件放在 `sessions/`，格式为 version `1` 的 JSON：`session_id` + `context`。写入时先落 `.tmp`，再替换目标文件。
+
+`sessions/` 已加入 `.gitignore`，本机会话记录不会提交到 Git。
 
 ## 目录
 
@@ -194,9 +368,9 @@ python -m test.test_agent_memory
 
 `docs/` 里是开发过程中的原始记录，正文保持原样：
 
-- [01-tools-skills-prompts.md](01-tools-skills-prompts.md)
-- [02-model-agent-schema.md](02-model-agent-schema.md)
-- [03-memory-session.md](03-memory-session.md)
-- [04-testing-troubleshooting.md](04-testing-troubleshooting.md)
-- [05-接入高德MCP实践记录](05-接入高德MCP实践记录.md)
-- [调mcp导致无法流式输出](调mcp导致无法流式输出.md)
+- [01-tools-skills-prompts.md](docs/01-tools-skills-prompts.md)
+- [02-model-agent-schema.md](docs/02-model-agent-schema.md)
+- [03-memory-session.md](docs/03-memory-session.md)
+- [04-testing-troubleshooting.md](docs/04-testing-troubleshooting.md)
+- [05-接入高德MCP实践记录](docs/05-接入高德MCP实践记录.md)
+- [调mcp导致无法流式输出](docs/调mcp导致无法流式输出.md)

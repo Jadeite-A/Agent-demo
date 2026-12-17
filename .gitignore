@@ -1,7 +1,17 @@
-.venv/
-venv/
+```gitignore
+# Python
 __pycache__/
-*.pyc
-.env
 *.py[cod]
+.venv/
+
+# 环境配置
+.env
+.env.*
+!.env.example
+
+# 会话数据
 sessions/
+
+# 临时文件
+*.tmp
+```
