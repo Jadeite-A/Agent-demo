@@ -14,9 +14,9 @@ from prompts.prompt_manager import load_system_prompt
 from tools.toolkit import create_toolkit, get_mcp_client
 from schemas.response import AgentResponse
 
-
 async def create_assistant(
     state: AgentState | None = None,
+    agent_class: type[Agent] = Agent,
 ) -> Agent:
     """创建 Agent，支持传入已有会话状态。"""
 
@@ -51,7 +51,8 @@ async def create_assistant(
             )
         ]
 
-    agent = Agent(
+    # agent = Agent(
+    agent = agent_class(
         name=AGENT_NAME,
         system_prompt=system_prompt,
         model=model,
