@@ -1,3 +1,4 @@
+# 测试目的：验证把 MCPClient 交给 Toolkit 后能列出工具 Schema，并用取回的工具实例完成一次地图查询。
 
 import asyncio
 import json

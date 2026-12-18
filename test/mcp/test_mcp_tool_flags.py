@@ -1,3 +1,4 @@
+# 测试目的：打印 maps_geo 的 is_mcp、is_external_tool、is_state_injected，确认这个 MCP 工具自身携带的执行标记。
 
 import asyncio
 

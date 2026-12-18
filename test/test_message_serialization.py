@@ -1,3 +1,4 @@
+# 测试目的：检查 Msg 与 AgentState 的构造和序列化方法，并创建一条消息观察可保存的对象结构。
 import inspect
 
 from agentscope.message import Msg

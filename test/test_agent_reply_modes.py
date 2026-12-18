@@ -1,3 +1,4 @@
+# 测试目的：用同一次高德地图查询对照 reply() 只返回最终 Msg，以及 reply_stream() 逐步交出文本和工具事件。
 
 import asyncio
 import time

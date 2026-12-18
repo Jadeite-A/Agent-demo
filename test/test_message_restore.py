@@ -1,3 +1,4 @@
+# 测试目的：验证对话中的 Msg 经 JSON 序列化后再还原，条数和内容保持一致，并能用来构造 AgentState。
 import asyncio
 import json
 

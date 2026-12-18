@@ -1,3 +1,4 @@
+# 测试目的：验证助手处理正常乘法、除数为零的工具失败，以及任务分析 Skill 时，都能返回通过 AgentResponse 校验的结构化结果。
 
 import asyncio
 

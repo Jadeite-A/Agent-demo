@@ -1,4 +1,4 @@
-
+from typing import Any
 from agentscope.agent import Agent, ReActConfig
 from agentscope.message import Msg
 from agentscope.state import AgentState
@@ -17,6 +17,7 @@ from schemas.response import AgentResponse
 async def create_assistant(
     state: AgentState | None = None,
     agent_class: type[Agent] = Agent,
+    middlewares: list[Any] | None = None,
 ) -> Agent:
     """创建 Agent，支持传入已有会话状态。"""
 
@@ -32,6 +33,8 @@ async def create_assistant(
     authorized_tools = [
         await client.get_tool("maps_geo"),
         await client.get_tool("maps_regeocode"),
+        await client.get_tool("maps_search_detail"),
+        await client.get_tool("maps_around_search"),
     ]
 
     # 创建或复用 AgentState
@@ -39,10 +42,11 @@ async def create_assistant(
         state = AgentState()
 
     # 保留原有权限配置，只追加明确授权的 MCP 工具
-    allow_rules = state.permission_context.allow_rules
-
     for tool in authorized_tools:
-        allow_rules[tool.name] = [
+        if tool is None:
+            continue
+
+        state.permission_context.allow_rules[tool.name] = [
             PermissionRule(
                 tool_name=tool.name,
                 rule_content=None,
@@ -58,6 +62,7 @@ async def create_assistant(
         model=model,
         toolkit=toolkit,
         state=state,
+        middlewares=middlewares,
         react_config=ReActConfig(max_iters=10),
     )
 

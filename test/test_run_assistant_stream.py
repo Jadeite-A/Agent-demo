@@ -1,3 +1,4 @@
+# 测试目的：验证 run_assistant 的流式入口能跑完一次提问，并得到最终的 AgentResponse。
 
 import asyncio
 

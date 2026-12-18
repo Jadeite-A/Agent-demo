@@ -1,3 +1,4 @@
+# 测试目的：验证 CustomAgent.reply 会去掉用户文本首尾空格、保留原始消息不变，并在父类回复后做结果检查。
 
 import asyncio
 

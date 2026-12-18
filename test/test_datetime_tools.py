@@ -1,3 +1,4 @@
+# 测试目的：直接验证获取当前时间、今天日期、指定日期是星期几，以及按天数推算日期这四个工具。
 
 from tools.datetime_tools import (
     get_current_datetime,

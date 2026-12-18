@@ -1,3 +1,4 @@
+# 测试目的：验证从 MCPClient 取得 maps_geo 后，能直接查询天安门广场的地理编码结果。
 import asyncio
 
 from agentscope.mcp import MCPClient, HttpMCPConfig

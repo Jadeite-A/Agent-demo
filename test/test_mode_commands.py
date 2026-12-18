@@ -1,3 +1,4 @@
+# 测试目的：验证模式命令能查看当前回复模式，并在流式与非流式之间切换。
 
 from commands.mode_commands import handle_mode
 

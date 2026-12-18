@@ -1,3 +1,4 @@
+# 测试目的：回归检查带 AgentResponse 的 reply_stream 是否仍产生文本增量事件和最终消息。
 
 import asyncio
 

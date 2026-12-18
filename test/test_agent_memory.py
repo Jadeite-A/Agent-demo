@@ -1,3 +1,4 @@
+# 测试目的：验证连续两轮对话后，AgentState.context 会保留用户消息、模型回复以及工具调用过程。
 
 import asyncio
 

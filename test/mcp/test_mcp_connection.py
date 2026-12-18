@@ -1,3 +1,4 @@
+# 测试目的：验证无状态 MCPClient 能通过 HttpMCPConfig 连上高德地图服务，并用 list_tools 发现远端工具。
 import asyncio
 
 from agentscope.mcp import MCPClient, HttpMCPConfig

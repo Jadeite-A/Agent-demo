@@ -1,3 +1,4 @@
+# 测试目的：验证 AgentResponse 能接受合法结构化数据，并拒绝带有未定义字段的数据。
 from schemas.response import AgentResponse
 
 

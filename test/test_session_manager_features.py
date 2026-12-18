@@ -1,3 +1,4 @@
+# 测试目的：验证会话列表、删除指定会话、重复删除返回失败，以及删除一个文件时其他会话仍可恢复。
 import asyncio
 
 from agents.assistant import create_assistant, run_assistant

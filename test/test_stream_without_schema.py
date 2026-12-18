@@ -1,3 +1,4 @@
+# 测试目的：对照不传 structured_schema 时，reply_stream 是否逐段产出文本增量并给出最终消息。
 
 import asyncio
 

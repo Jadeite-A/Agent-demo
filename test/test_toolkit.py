@@ -1,3 +1,4 @@
+# 测试目的：验证四个本地计算工具注册进 Toolkit 后，能按给定参数执行并返回结果。
 # from agentscope.tool import Toolkit
 
 # # 创建一个工具箱

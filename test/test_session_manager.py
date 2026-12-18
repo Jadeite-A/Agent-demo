@@ -1,3 +1,4 @@
+# 测试目的：验证会话保存到 JSON、加载到新 Agent 后仍记得此前对话，以及清空后上下文变为空。
 import asyncio
 
 from agents.assistant import create_assistant, run_assistant

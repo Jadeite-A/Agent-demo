@@ -1,3 +1,4 @@
+# 测试目的：验证本地 Skill 注册进 Toolkit 后能列出说明，并能通过内置查看工具读出 SKILL.md。
 import asyncio
 import json
 

@@ -1,3 +1,4 @@
+# 测试目的：验证提示词管理器能加载系统提示词，并得到非空内容。
 from prompts.prompt_manager import load_system_prompt
 
 

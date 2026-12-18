@@ -1,3 +1,4 @@
+# 测试目的：验证 create_toolkit 注册出的工具 Schema 和已加载 Skill 说明。
 import asyncio
 
 from tools.toolkit import create_toolkit

@@ -1,3 +1,4 @@
+# 测试目的：直接调用加减乘除工具，核对计算结果，并确认除数为零时会抛出异常。
 from tools.calculator import add, subtract, multiply, divide
 
 

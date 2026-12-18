@@ -1,3 +1,4 @@
+# 测试目的：验证高德 MCP 接入 Agent 后，在 maps_geo 的 ALLOW 规则下，流式查询地理信息并观察工具调用事件。
 
 import asyncio
 

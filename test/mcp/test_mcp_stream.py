@@ -1,3 +1,4 @@
+# 测试目的：验证地图问题走 reply_stream 且要求 AgentResponse 时，文本增量、工具事件和最终消息的出现情况。
 from schemas.response import AgentResponse
 import asyncio
 

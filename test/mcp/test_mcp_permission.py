@@ -1,3 +1,4 @@
+# 测试目的：验证默认权限下工具需要确认；只给 maps_geo 写入 ALLOW 后该工具放行，其他工具保持原来的决定。
 
 from agentscope.mcp import MCPClient, HttpMCPConfig
 from agentscope.permission import (

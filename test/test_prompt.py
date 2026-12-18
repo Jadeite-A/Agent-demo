@@ -1,3 +1,4 @@
+# 测试目的：验证能按项目路径读出系统提示词文件的全文。
 from pathlib import Path
 
 

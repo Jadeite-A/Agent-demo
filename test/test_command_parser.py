@@ -1,3 +1,4 @@
+# 测试目的：验证命令解析器能从 /new、/load、/rename、/delete、/mode 等输入中拆出命令和参数，并把普通句子识别为非命令。
 
 from commands.parser import parse_command
 

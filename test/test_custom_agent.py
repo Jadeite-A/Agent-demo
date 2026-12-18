@@ -1,3 +1,4 @@
+# 测试目的：验证 create_assistant(agent_class=CustomAgent) 能创建自定义 Agent，并完成一次带结构化输出的回复。
 import asyncio
 
 from agents.assistant import (

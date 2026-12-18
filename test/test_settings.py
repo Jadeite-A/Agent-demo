@@ -1,3 +1,4 @@
+# 测试目的：核对项目根目录、系统提示词、Skill 目录、模型名和 Agent 名这些运行配置是否可用。
 from config.settings import (
     BASE_DIR,
     SYSTEM_PROMPT_PATH,
